@@ -1,0 +1,12 @@
+{
+  "name": "@rsl/config",
+  "version": "1.0.0",
+  "private": true,
+  "files": [
+    "tsconfig/*.json"
+  ],
+  "exports": {
+    "./tsconfig/base.json": "./tsconfig/base.json"
+  },
+  "packageManager": "pnpm@10.29.3"
+}

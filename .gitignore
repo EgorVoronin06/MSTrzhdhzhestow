@@ -1,0 +1,39 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build artifacts
+.svelte-kit/
+build/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# local env files
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# caches
+.turbo/
+.vite/
+
+# Supabase local files
+supabase/.temp/
+supabase/.branches/
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# misc
+*.tmp
+*.swp

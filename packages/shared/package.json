@@ -1,0 +1,11 @@
+{
+  "name": "@rsl/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "biome check .",
+    "typecheck": "tsc --project tsconfig.json --noEmit"
+  },
+  "packageManager": "pnpm@10.29.3"
+}

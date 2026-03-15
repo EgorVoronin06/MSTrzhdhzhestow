@@ -1,0 +1,27 @@
+{
+  "name": "@rsl/workspace",
+  "version": "1.0.0",
+  "description": "",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "prepare": "husky",
+    "dev": "pnpm --filter @rsl/web dev",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "lint:ci": "biome ci .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm --filter @rsl/web test",
+    "build": "pnpm --filter @rsl/web build",
+    "check:contracts": "pnpm --filter @rsl/contracts typecheck"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.29.3",
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.7",
+    "husky": "^9.1.7",
+    "typescript": "^5.9.3"
+  }
+}
