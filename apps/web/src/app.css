@@ -1,0 +1,184 @@
+:root {
+  --page-bg: #f8f5ef;
+  --page-bg-deep: #efe7dd;
+  --surface: rgba(255, 255, 255, 0.76);
+  --surface-strong: rgba(255, 255, 255, 0.92);
+  --surface-line: rgba(88, 67, 126, 0.12);
+  --text-main: #1f1c2b;
+  --text-muted: #625a77;
+  --accent-violet: #8f20d6;
+  --accent-violet-deep: #5f12b1;
+  --accent-cyan: #5bc8ff;
+  --accent-sky: #7de4df;
+  --accent-rose: #f27fe0;
+  --accent-lime: #d8ff91;
+  --shadow-soft: 0 22px 60px rgba(69, 40, 113, 0.14);
+  --shadow-card: 0 14px 34px rgba(65, 40, 106, 0.12);
+  --radius-xl: 32px;
+  --radius-lg: 24px;
+  --radius-md: 18px;
+  --radius-sm: 14px;
+  --container-width: min(1180px, calc(100% - 32px));
+  font-family: "Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--text-main);
+  background-color: var(--page-bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(91, 200, 255, 0.2),
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at top right,
+      rgba(242, 127, 224, 0.18),
+      transparent 28%
+    ),
+    linear-gradient(
+      180deg,
+      #fffdf9 0%,
+      var(--page-bg) 44%,
+      var(--page-bg-deep) 100%
+    );
+  color: var(--text-main);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.34) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.34) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(circle at center, black 40%, transparent 86%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+svg,
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.container {
+  width: var(--container-width);
+  margin: 0 auto;
+}
+
+.surface {
+  border: 1px solid var(--surface-line);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(22px);
+}
+
+.section-frame {
+  border: 1px solid rgba(106, 70, 165, 0.12);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.78) 100%
+  );
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(24px);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(113, 89, 174, 0.12);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-violet-deep);
+}
+
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.95rem 1.35rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent-violet) 0%, #b64df4 100%);
+  color: #fff;
+  font-size: 0.98rem;
+  font-weight: 700;
+  box-shadow: 0 14px 28px rgba(122, 39, 199, 0.24);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    filter 160ms ease;
+}
+
+.button-link:hover,
+.button-link:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 30px rgba(122, 39, 199, 0.28);
+  filter: saturate(1.08);
+}
+
+.button-link--ghost {
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--text-main);
+  box-shadow: inset 0 0 0 1px rgba(113, 89, 174, 0.12);
+}
+
+.button-link--ghost:hover,
+.button-link--ghost:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px rgba(113, 89, 174, 0.18),
+    0 14px 28px rgba(88, 67, 126, 0.14);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --container-width: min(100% - 20px, 100%);
+  }
+}
