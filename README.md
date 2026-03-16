@@ -76,7 +76,7 @@
 - при этом данные остаются в PostgreSQL, а значит vendor lock-in ограничен и может быть снижен репозиторным слоем и
   SQL-миграциями.
 
-Подробное обоснование находится в [ARCHITECTURE.md](docs/architecture.md).
+Подробное обоснование находится в [architecture.md](docs/architecture.md).
 
 ## Предлагаемая структура монорепозитория
 
@@ -143,9 +143,9 @@
 
 ## Рабочий процесс разработки
 
-1. Завести issue из [BACKLOG.md](docs/backlog.md) или через шаблон в GitHub.
+1. Завести issue из [backlog.md](docs/backlog.md) или через шаблон в GitHub.
 2. Реализовать задачу в пределах одного epic и не ломать согласованные границы пакетов.
-3. Если меняется контракт с AI-сервисом, обновить `packages/contracts`, [ARCHITECTURE.md](docs/architecture.md) и
+3. Если меняется контракт с AI-сервисом, обновить `packages/contracts`, [architecture.md](docs/architecture.md) и
    описание issue.
 4. Прогнать `lint`, `typecheck`, `test`, `build`.
 5. Открыть PR по шаблону и приложить доказательства проверки.
@@ -161,9 +161,9 @@
 
 ## Документация
 
-- [ARCHITECTURE.md](docs/architecture.md) — архитектура, границы команд, решения и риски
-- [ROADMAP.md](docs/roadmap.md) — этапы поставки, зависимости и критический путь
-- [BACKLOG.md](docs/backlog.md) — практический backlog по milestone и epics
+- [architecture.md](docs/architecture.md) — архитектура, границы команд, решения и риски
+- [roadmap.md](docs/roadmap.md) — этапы поставки, зависимости и критический путь
+- [backlog.md](docs/backlog.md) — практический backlog по milestone и epics
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — правила совместной разработки
 
 ## Принципы реализации
