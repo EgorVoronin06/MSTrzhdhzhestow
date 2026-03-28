@@ -1,4 +1,8 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap");
+
 :root {
+  --brand-blue: #007bff;
+  --brand-blue-deep: #0062cc;
   --page-bg: #f8f5ef;
   --page-bg-deep: #efe7dd;
   --surface: rgba(255, 255, 255, 0.76);
@@ -6,8 +10,8 @@
   --surface-line: rgba(88, 67, 126, 0.12);
   --text-main: #1f1c2b;
   --text-muted: #625a77;
-  --accent-violet: #8f20d6;
-  --accent-violet-deep: #5f12b1;
+  --accent-violet: #007bff;
+  --accent-violet-deep: #0062cc;
   --accent-cyan: #5bc8ff;
   --accent-sky: #7de4df;
   --accent-rose: #f27fe0;
@@ -19,7 +23,11 @@
   --radius-md: 18px;
   --radius-sm: 14px;
   --container-width: min(1180px, calc(100% - 32px));
-  font-family: "Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif;
+  font-family:
+    Inter,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
   line-height: 1.5;
   font-weight: 400;
   color: var(--text-main);

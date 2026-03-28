@@ -54,7 +54,7 @@ $effect(() => {
     name="description"
     content="Платформа для изучения русского жестового языка: курсы, база знаний, тренажер и переводческие сценарии."
   >
-  <meta name="theme-color" content="#f8f5ef">
+  <meta name="theme-color" content="#007bff">
 </svelte:head>
 
 <div class:page-shell--pending={showLoading} class="page-shell">

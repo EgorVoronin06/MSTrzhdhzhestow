@@ -1,6 +1,6 @@
 <script lang="ts">
 type Props = {
-  name: "courses" | "knowledge" | "trainer";
+  name: "courses" | "knowledge" | "trainer" | "translator";
 };
 
 let { name }: Props = $props();
@@ -19,6 +19,10 @@ let { name }: Props = $props();
     <path d="m19.2 19.2 5.3 5.3" />
     <path d="M14.5 11.6v5.8" />
     <path d="M11.6 14.5h5.8" />
+  {:else if name === "translator"}
+    <path d="M6 10h8M6 16h8M6 22h5" />
+    <path d="M22 8l4 4-4 4M26 20l-4 4 4 4" />
+    <path d="M18 12h8M18 28h8" />
   {:else}
     <path
       d="M11 9c-2.8 0-5 2.2-5 5 0 1.6.7 3.1 2 4.1-.6 1-.9 2.1-.9 3.3v.8l3.1-1.6c.3.1.6.1.8.1 1.4 0 2.8-.6 3.8-1.6"

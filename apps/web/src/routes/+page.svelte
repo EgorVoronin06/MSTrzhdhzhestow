@@ -1,30 +1,5 @@
 <script lang="ts">
-import FeatureIcon from "$lib/components/FeatureIcon.svelte";
-import HeroScene from "$lib/components/HeroScene.svelte";
-
-const quickLinks = [
-  {
-    title: "Курсы",
-    subtitle: "Уроки по уровням и темам",
-    href: "/learn",
-    cta: "Открыть курсы",
-    icon: "courses" as const,
-  },
-  {
-    title: "Словарь",
-    subtitle: "Быстрый поиск по базе знаний",
-    href: "/knowledge-base/dictionary",
-    cta: "Открыть словарь",
-    icon: "knowledge" as const,
-  },
-  {
-    title: "Тренажер",
-    subtitle: "Практика и упражнения",
-    href: "/trainer",
-    cta: "Открыть тренажер",
-    icon: "trainer" as const,
-  },
-];
+import heroPanelSvg from "$lib/assets/hero-panel.svg?raw";
 
 const advantages = [
   {
@@ -77,33 +52,17 @@ const audience = [
 <section class="landing">
   <div class="container">
     <section class="hero">
-      <HeroScene />
-
       <div class="hero__panel">
-        <span class="eyebrow">Платформа для старта и практики</span>
-        <h1>Платформа для изучения русского жестового языка</h1>
-        <p>
+        <h1 class="sr-only">
+          Платформа для изучения русского жестового языка
+        </h1>
+        <p class="sr-only">
           Курсы, словарь и тренажер собраны в одном пространстве, чтобы обучение
           РЖЯ начиналось мягко, а практика оставалась рядом каждый день.
         </p>
-
-        <div class="hero__actions">
-          {#each quickLinks as item}
-            <a class="hero-card" href={item.href}>
-              <div class="hero-card__top">
-                <div>
-                  <h2>{item.title}</h2>
-                  <p>{item.subtitle}</p>
-                </div>
-
-                <div class="hero-card__icon">
-                  <FeatureIcon name={item.icon} />
-                </div>
-              </div>
-
-              <span class="hero-card__button">{item.cta}</span>
-            </a>
-          {/each}
+        <!-- Figma node 193:2009 — макет целиком в SVG -->
+        <div class="hero__panel__frame">
+          {@html heroPanelSvg}
         </div>
       </div>
     </section>
@@ -218,141 +177,41 @@ const audience = [
   margin-bottom: 2rem;
 }
 
+/* Figma Frame 306: макет в hero-panel.svg; позиционирование слоёв уже внутри SVG */
 .hero__panel {
   position: relative;
-  margin: -1.5rem auto 0;
-  width: min(52rem, 100%);
-  display: grid;
-  gap: 1rem;
-  padding: 1.9rem 2rem 1.3rem;
-  border-radius: 2.4rem;
-  background:
-    radial-gradient(
-      circle at top center,
-      rgba(255, 255, 255, 0.16),
-      transparent 28%
-    ),
-    linear-gradient(
-      135deg,
-      var(--accent-violet) 0%,
-      var(--accent-violet-deep) 100%
-    );
-  color: #fff;
-  box-shadow: 0 30px 56px rgba(104, 28, 170, 0.26);
+  margin: 0 auto;
+  width: min(61.9375rem, 100%);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
 }
 
-.hero__panel::before,
-.hero__panel::after {
-  content: "";
-  position: absolute;
-  top: 5.9rem;
-  width: 8.2rem;
-  height: 8rem;
-  background: inherit;
+.hero__panel__frame {
+  width: 100%;
+  line-height: 0;
 }
 
-.hero__panel::before {
-  left: -3.3rem;
-  border-radius: 2.1rem 0 0 2.2rem;
+.hero__panel__frame :global(svg) {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 991px;
+  margin-inline: auto;
 }
 
-.hero__panel::after {
-  right: -3.3rem;
-  border-radius: 0 2.1rem 2.2rem 0;
+/* Кликабельные карточки в SVG (Figma 193-2014, 212-188, 193-2028) */
+.hero__panel__frame :global(a.hero-panel-card-link) {
+  cursor: pointer;
+  outline: none;
 }
 
-.hero__panel .eyebrow {
-  width: fit-content;
-  background: rgba(255, 255, 255, 0.12);
-  color: #f8ecff;
-  border-color: rgba(255, 255, 255, 0.2);
-}
-
-.hero__panel h1 {
-  margin: 0;
-  font-size: clamp(2.3rem, 5vw, 4rem);
-  line-height: 0.96;
-  max-width: 12ch;
-}
-
-.hero__panel > p {
-  margin: 0;
-  font-size: clamp(1.02rem, 2vw, 1.3rem);
-  color: rgba(255, 255, 255, 0.84);
-}
-
-.hero__actions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.hero-card {
-  display: grid;
-  gap: 1rem;
-  padding: 1rem;
-  border-radius: 1.45rem;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.28),
-    rgba(255, 255, 255, 0.14)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  transition:
-    transform 180ms ease,
-    background 180ms ease;
-}
-
-.hero-card:hover,
-.hero-card:focus-visible {
-  transform: translateY(-4px);
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.34),
-    rgba(255, 255, 255, 0.18)
-  );
-}
-
-.hero-card__top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.8rem;
-}
-
-.hero-card__top h2,
-.hero-card__top p {
-  margin: 0;
-}
-
-.hero-card__top h2 {
-  font-size: 1.6rem;
-}
-
-.hero-card__top p {
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.hero-card__icon {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 1rem;
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.hero-card__button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: fit-content;
-  padding: 0.8rem 1.25rem;
-  border-radius: 999px;
-  background: #fff;
-  color: var(--accent-violet-deep);
-  font-weight: 800;
+.hero__panel__frame :global(a.hero-panel-card-link:focus-visible) {
+  outline: 3px solid rgba(255, 255, 255, 0.95);
+  outline-offset: 4px;
+  border-radius: 30px;
 }
 
 .overview,
@@ -556,25 +415,15 @@ const audience = [
 
 @media (max-width: 1080px) {
   .hero__panel {
-    width: min(100%, 46rem);
-  }
-
-  .hero__panel::before,
-  .hero__panel::after {
-    display: none;
+    width: min(100%, 52rem);
   }
 }
 
 @media (max-width: 920px) {
-  .hero__actions,
   .overview,
   .journey,
   .cta {
     grid-template-columns: 1fr;
-  }
-
-  .hero__actions {
-    display: grid;
   }
 
   .cta {
@@ -589,16 +438,6 @@ const audience = [
 
   .hero {
     margin-bottom: 1.4rem;
-  }
-
-  .hero__panel {
-    margin-top: -0.8rem;
-    padding: 1.3rem 1rem 1rem;
-    border-radius: 1.7rem;
-  }
-
-  .hero-card__top h2 {
-    font-size: 1.35rem;
   }
 
   .overview__copy,

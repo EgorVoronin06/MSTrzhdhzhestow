@@ -3,6 +3,8 @@ import { page } from "$app/state";
 import SiteLogo from "$lib/components/SiteLogo.svelte";
 import { knowledgeBaseLinks } from "$lib/content/site";
 
+const isHome = () => page.url.pathname === "/";
+
 const isActive = (href: string) =>
   href === "/"
     ? page.url.pathname === href
@@ -14,7 +16,7 @@ const isKnowledgeBaseActive = () =>
 
 <header class="site-header">
   <div class="container">
-    <div class="site-header__bar surface">
+    <div class="site-header__bar">
       <a
         class="site-header__brand"
         href="/"
@@ -25,14 +27,18 @@ const isKnowledgeBaseActive = () =>
 
       <nav class="site-nav" aria-label="Основная навигация">
         <a
-          href="/learn"
-          class:active={isActive("/learn")}
-          aria-current={isActive("/learn") ? "page" : undefined}
+          href="/"
+          class="site-nav__link"
+          class:site-nav__link--active={isHome()}
+          aria-current={isHome() ? "page" : undefined}
         >
-          Курсы
+          Главная
         </a>
 
-        <details class:active={isKnowledgeBaseActive()} class="knowledge-menu">
+        <details
+          class="knowledge-menu"
+          class:knowledge-menu--active={isKnowledgeBaseActive()}
+        >
           <summary aria-label="Открыть меню базы знаний">
             База знаний
             <svg viewBox="0 0 12 12" aria-hidden="true">
@@ -40,7 +46,7 @@ const isKnowledgeBaseActive = () =>
             </svg>
           </summary>
 
-          <div class="knowledge-menu__panel surface">
+          <div class="knowledge-menu__panel">
             {#each knowledgeBaseLinks as item}
               <a href={item.href} class:active={isActive(item.href)}>
                 <strong>{item.label}</strong>
@@ -51,19 +57,12 @@ const isKnowledgeBaseActive = () =>
         </details>
 
         <a
-          href="/trainer"
-          class:active={isActive("/trainer")}
-          aria-current={isActive("/trainer") ? "page" : undefined}
+          href="/learn"
+          class="site-nav__link"
+          class:site-nav__link--active={isActive("/learn")}
+          aria-current={isActive("/learn") ? "page" : undefined}
         >
-          Тренажер
-        </a>
-
-        <a
-          href="/about"
-          class:active={isActive("/about")}
-          aria-current={isActive("/about") ? "page" : undefined}
-        >
-          О проекте
+          Курсы
         </a>
       </nav>
 
@@ -72,14 +71,17 @@ const isKnowledgeBaseActive = () =>
       <details class="site-mobile">
         <summary>Меню</summary>
 
-        <div class="site-mobile__panel surface">
-          <a href="/learn">Курсы</a>
+        <div class="site-mobile__panel">
+          <a href="/" class:active={isHome()}>Главная</a>
           <div class="site-mobile__group">
             <span>База знаний</span>
             {#each knowledgeBaseLinks as item}
-              <a href={item.href}>{item.label}</a>
+              <a href={item.href} class:active={isActive(item.href)}
+                >{item.label}</a
+              >
             {/each}
           </div>
+          <a href="/learn" class:active={isActive("/learn")}>Курсы</a>
           <a href="/trainer">Тренажер</a>
           <a href="/about">О проекте</a>
           <a class="site-mobile__login" href="/profile">Войти</a>
@@ -102,8 +104,10 @@ const isKnowledgeBaseActive = () =>
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 1rem;
-  padding: 0.95rem 1.1rem;
-  border-radius: 1.8rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
 }
 
 .site-header__brand {
@@ -114,19 +118,20 @@ const isKnowledgeBaseActive = () =>
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: 0.6rem;
+  flex-wrap: wrap;
   min-width: 0;
 }
 
-.site-nav a,
+.site-nav__link,
 .knowledge-menu summary {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.75rem 0.95rem;
-  border-radius: 999px;
-  color: var(--text-main);
+  padding: 0.65rem 1.1rem;
+  border-radius: 14px;
+  color: #0f0f0f;
   font-size: 0.97rem;
   font-weight: 600;
   list-style: none;
@@ -137,14 +142,23 @@ const isKnowledgeBaseActive = () =>
     transform 160ms ease;
 }
 
-.site-nav a:hover,
-.site-nav a.active,
-.knowledge-menu summary:hover,
-.knowledge-menu.active summary,
-.knowledge-menu[open] summary {
-  background: rgba(143, 32, 214, 0.09);
-  color: var(--accent-violet-deep);
-  transform: translateY(-1px);
+.site-nav__link:hover,
+.knowledge-menu summary:hover {
+  background: rgba(0, 123, 255, 0.08);
+  color: #0f0f0f;
+}
+
+.site-nav__link--active,
+.knowledge-menu--active summary {
+  background: var(--brand-blue);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 123, 255, 0.35);
+}
+
+.site-nav__link--active:hover,
+.knowledge-menu--active summary:hover {
+  background: var(--brand-blue-deep);
+  color: #fff;
 }
 
 .knowledge-menu {
@@ -166,29 +180,38 @@ const isKnowledgeBaseActive = () =>
   transition: transform 160ms ease;
 }
 
-.knowledge-menu[open] svg,
-.knowledge-menu:hover svg {
+.knowledge-menu[open] svg {
   transform: rotate(180deg);
 }
 
 .knowledge-menu__panel {
   position: absolute;
-  top: calc(100% + 0.8rem);
+  top: calc(100% + 0.65rem);
   left: 50%;
   display: grid;
   width: min(320px, 70vw);
   gap: 0.4rem;
   padding: 0.7rem;
-  border-radius: 1.25rem;
+  border-radius: 1rem;
   transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
 }
 
 .knowledge-menu__panel a {
   display: grid;
   gap: 0.12rem;
   padding: 0.85rem 0.95rem;
-  border-radius: 1rem;
-  background: rgba(255, 255, 255, 0.56);
+  border-radius: 0.85rem;
+  background: rgba(0, 123, 255, 0.06);
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.knowledge-menu__panel a.active {
+  background: rgba(0, 123, 255, 0.18);
+  color: var(--brand-blue-deep);
 }
 
 .knowledge-menu__panel strong {
@@ -197,6 +220,7 @@ const isKnowledgeBaseActive = () =>
 
 .knowledge-menu__panel span {
   font-size: 0.84rem;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
@@ -205,10 +229,12 @@ const isKnowledgeBaseActive = () =>
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.8rem 1.3rem;
-  border-radius: 1rem;
-  background: rgba(39, 28, 56, 0.08);
+  padding: 0.75rem 1.35rem;
+  border-radius: 14px;
+  background: #f0f4f8;
+  color: #0f0f0f;
   font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
   transition:
     background 160ms ease,
     transform 160ms ease;
@@ -216,7 +242,7 @@ const isKnowledgeBaseActive = () =>
 
 .site-header__login:hover,
 .site-mobile__login:hover {
-  background: rgba(143, 32, 214, 0.12);
+  background: #e2eaf2;
   transform: translateY(-1px);
 }
 
@@ -230,12 +256,14 @@ const isKnowledgeBaseActive = () =>
   align-items: center;
   justify-content: center;
   min-width: 5.5rem;
-  padding: 0.8rem 1rem;
-  border-radius: 1rem;
-  background: rgba(39, 28, 56, 0.08);
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: #f0f4f8;
+  color: #0f0f0f;
   font-weight: 700;
   list-style: none;
   cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .site-mobile summary::-webkit-details-marker {
@@ -250,7 +278,10 @@ const isKnowledgeBaseActive = () =>
   min-width: min(320px, calc(100vw - 32px));
   gap: 0.45rem;
   padding: 0.8rem;
-  border-radius: 1.25rem;
+  border-radius: 1rem;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
 }
 
 .site-mobile__panel > a,
@@ -262,8 +293,14 @@ const isKnowledgeBaseActive = () =>
 
 .site-mobile__panel > a,
 .site-mobile__group a {
-  background: rgba(255, 255, 255, 0.64);
+  background: rgba(0, 123, 255, 0.06);
   font-weight: 600;
+}
+
+.site-mobile__panel > a.active,
+.site-mobile__group a.active {
+  background: var(--brand-blue);
+  color: #fff;
 }
 
 .site-mobile__group {
@@ -277,21 +314,12 @@ const isKnowledgeBaseActive = () =>
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
+  background: transparent;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .knowledge-menu:hover .knowledge-menu__panel {
     display: grid;
-  }
-}
-
-@media (max-width: 980px) {
-  .site-header__bar {
-    grid-template-columns: auto 1fr auto;
-  }
-
-  .site-nav {
-    gap: 0.3rem;
   }
 }
 
@@ -317,8 +345,8 @@ const isKnowledgeBaseActive = () =>
   }
 
   .site-header__bar {
-    padding: 0.75rem 0.8rem;
-    border-radius: 1.4rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 16px;
   }
 }
 </style>
