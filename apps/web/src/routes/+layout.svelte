@@ -1,11 +1,12 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
+import type { LayoutData } from "./$types";
 import { navigating } from "$app/state";
 import "../app.css";
 import SiteFooter from "$lib/components/SiteFooter.svelte";
 import SiteHeader from "$lib/components/SiteHeader.svelte";
 
-let { children }: { children: Snippet } = $props();
+let { children, data }: { children: Snippet; data: LayoutData } = $props();
 let showLoading = $state(false);
 
 const getPendingLabel = (pathname: string | null | undefined) => {
@@ -77,7 +78,7 @@ $effect(() => {
     </div>
   {/if}
 
-  <SiteHeader />
+  <SiteHeader user={data.user} />
 
   <main class="page-main" aria-busy={showLoading}>{@render children()}</main>
 

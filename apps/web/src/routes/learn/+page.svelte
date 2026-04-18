@@ -8,11 +8,7 @@ const levels = ["Все", "Начальный", "Средний", "Продви�
 let filter = $state<(typeof levels)[number]>("Все");
 let roadmapCourse = $state<CourseItem | null>(null);
 
-const filtered = $derived(
-  filter === "Все"
-    ? courses
-    : courses.filter((c) => c.level === filter),
-);
+const filtered = $derived(filter === "Все" ? courses : courses.filter((c) => c.level === filter));
 
 function openRoadmap(course: CourseItem) {
   roadmapCourse = course;
@@ -32,23 +28,35 @@ function closeRoadmap() {
 </svelte:head>
 
 <section class="learn">
-  <div class="learn__intro">
-    <div class="container learn__intro-inner">
-      <div class="learn__intro-card">
-        <p class="learn__eyebrow">Курсы</p>
-        <h1 class="learn__title">Учитесь по понятной траектории</h1>
+  <div class="container learn__container">
+    <section class="learn__hero glass">
+      <div>
+        <p class="learn__eyebrow">Курсы РЖЯ</p>
+        <h1 class="learn__title">Учебная страница по вашему стеку</h1>
         <p class="learn__lead">
-          Выберите курс по уровню, следите за прогрессом и откройте дорожную карту
-          уроков — иконка «глаз» показывает весь путь от первого шага до итога.
+          Выберите уровень, откройте курс и следите за прогрессом в одной панели.
+          Нажмите на иконку глаза, чтобы посмотреть дорожную карту обучения.
         </p>
       </div>
-    </div>
-  </div>
+      <div class="learn__stats">
+        <div class="learn__stat">
+          <strong>{courses.length}</strong>
+          <span>курса</span>
+        </div>
+        <div class="learn__stat">
+          <strong>{courses.reduce((sum, c) => sum + c.lessonsTotal, 0)}</strong>
+          <span>уроков</span>
+        </div>
+        <div class="learn__stat">
+          <strong>{Math.round(courses.reduce((sum, c) => sum + c.progress, 0) / courses.length)}%</strong>
+          <span>средний прогресс</span>
+        </div>
+      </div>
+    </section>
 
-  <div class="container learn__stack">
     <div class="learn__filters-wrap">
       <div
-        class="learn__filters"
+        class="learn__filters glass"
         role="group"
         aria-label="Фильтр по уровню"
       >
@@ -67,70 +75,44 @@ function closeRoadmap() {
       </div>
     </div>
 
-    <ul class="learn__list">
+    <ul class="learn__list" aria-label="Список курсов">
       {#each filtered as course (course.id)}
-        <li class="course-row">
-          <div
-            class="course-row__media"
-            style:background={course.accent}
-            aria-hidden="true"
-          >
-            <span class="course-row__media-label">{course.lessonsTotal} уроков</span>
-          </div>
+        <li class="course-card glass">
+          <div class="course-card__body">
+            <h2 class="course-card__title">{course.title}</h2>
+            <p class="course-card__subhead">Краткое описание</p>
+            <p class="course-card__desc">{course.description}</p>
 
-          <div class="course-row__body">
-            <div class="course-row__top">
-              <span class="course-row__level">{course.level}</span>
-              <button
-                type="button"
-                class="course-row__eye"
-                aria-label="Открыть дорожную карту: {course.title}"
-                onclick={() => openRoadmap(course)}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" class="course-row__eye-icon">
-                  <path
-                    d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7z"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linejoin="round"
-                  />
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r="3.2"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  />
-                </svg>
-              </button>
+            <div class="course-card__meta">
+              <span>{course.lessonsTotal} уроков</span>
+              <span>{course.roadmap.length} этапа</span>
             </div>
 
-            <h2 class="course-row__title">{course.title}</h2>
-            <p class="course-row__desc">{course.description}</p>
-
-            <div class="course-row__progress">
-              <div class="course-row__progress-head">
-                <span class="course-row__progress-label">Прогресс</span>
-                <span class="course-row__pct">{course.progress}%</span>
+            <div class="course-card__progress-wrap">
+              <div class="course-card__progress">
+              <div class="course-card__progress-head">
+                <span class="course-card__progress-label">Прогресс</span>
+                <span class="course-card__pct">{course.progress}%</span>
               </div>
               <div
-                class="course-row__bar"
+                class="course-card__bar"
                 role="progressbar"
                 aria-valuenow={course.progress}
                 aria-valuemin="0"
                 aria-valuemax="100"
               >
                 <span
-                  class="course-row__bar-fill"
+                  class="course-card__bar-fill"
                   style:width="{course.progress}%"
                 ></span>
               </div>
             </div>
+            </div>
 
-            <div class="course-row__foot">
-              <span class="course-row__soon">Скоро в доступе</span>
+            <div class="course-card__actions">
+              <button type="button" class="course-card__start" onclick={() => openRoadmap(course)}>
+                Открыть курс
+              </button>
             </div>
           </div>
         </li>
@@ -147,56 +129,53 @@ function closeRoadmap() {
   open={roadmapCourse !== null}
   courseTitle={roadmapCourse?.title ?? ""}
   phases={roadmapCourse?.roadmap ?? []}
+  progress={roadmapCourse?.progress ?? 0}
   onClose={closeRoadmap}
 />
 
 <style>
 .learn {
-  /* Figma «Учебная»: внешняя панель ~35px, внутренняя ~27px; акценты #0077FF / #0082FF */
-  --learn-radius: 48px;
-  --learn-panel-outer: 35px;
-  --learn-panel-inner: 27px;
   --learn-blue: #0077ff;
   --learn-blue-cta: #0082ff;
-  --learn-filters-offset: -1.75rem;
-  padding: 0 0 3rem;
-  background: linear-gradient(180deg, #e8f1fb 0%, #f4f7fa 28%, #f4f7fa 100%);
-  min-height: min-content;
+  padding: 1.2rem 0 3rem;
+  background: linear-gradient(180deg, #e9f2fc 0%, #f4f8fc 35%, #f7f9fc 100%);
 }
 
-.learn__intro {
-  padding: 2.25rem 0 2.75rem;
-  background: transparent;
+.learn__container {
+  display: grid;
+  gap: 1rem;
 }
 
-.learn__intro-inner {
-  max-width: 44rem;
+.glass {
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 36px rgba(0, 84, 173, 0.1);
 }
 
-.learn__intro-card {
-  padding: 1.75rem 2rem 1.9rem;
-  border-radius: var(--learn-panel-outer);
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  box-shadow:
-    0 4px 24px rgba(0, 86, 180, 0.08),
-    0 18px 48px rgba(0, 86, 180, 0.12);
-  backdrop-filter: blur(22px);
+.learn__hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.35rem;
+  border-radius: 28px;
 }
 
 .learn__eyebrow {
-  margin: 0 0 0.65rem;
+  margin: 0 0 0.5rem;
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--learn-blue);
 }
 
 .learn__title {
-  margin: 0 0 0.85rem;
-  font-size: clamp(1.85rem, 4.2vw, 2.65rem);
-  line-height: 1.08;
+  margin: 0 0 0.65rem;
+  font-size: clamp(1.7rem, 4vw, 2.45rem);
+  line-height: 1.1;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text-main);
@@ -204,34 +183,46 @@ function closeRoadmap() {
 
 .learn__lead {
   margin: 0;
-  font-size: clamp(0.98rem, 1.6vw, 1.08rem);
-  line-height: 1.55;
+  font-size: clamp(0.95rem, 1.4vw, 1.03rem);
+  line-height: 1.5;
   color: var(--text-muted);
-  max-width: 38rem;
+  max-width: 44rem;
 }
 
-.learn__stack {
-  margin-top: var(--learn-filters-offset);
-  padding-bottom: 0.5rem;
+.learn__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  min-width: min(100%, 360px);
 }
 
-.learn__filters-wrap {
-  position: relative;
-  z-index: 2;
-  margin-bottom: 1.75rem;
+.learn__stat {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.5);
+  text-align: center;
+}
+
+.learn__stat strong {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.learn__stat span {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 700;
 }
 
 .learn__filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: var(--learn-panel-inner);
-  background: rgba(224, 228, 238, 0.46);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 8px 28px rgba(0, 86, 180, 0.08);
-  backdrop-filter: blur(14px);
+  gap: 0.5rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: 22px;
 }
 
 .learn__chip {
@@ -263,76 +254,118 @@ function closeRoadmap() {
 
 .learn__list {
   display: grid;
-  gap: 1.1rem;
+  grid-template-columns: repeat(auto-fit, minmax(464px, 464px));
+  justify-content: center;
+  gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.course-row {
+.course-card {
   display: grid;
-  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
-  gap: 0;
-  border-radius: 22px;
-  background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 10px 32px rgba(0, 86, 180, 0.08);
+  grid-template-rows: 1fr;
+  width: 464px;
+  min-height: 658px;
+  border-radius: 35px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 4px 2px rgba(155, 155, 155, 0.25);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
   overflow: hidden;
   transition:
     box-shadow 0.2s ease,
     transform 0.2s ease;
 }
 
-.course-row:hover {
+.course-card__outer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.course-card__inner {
+  position: absolute;
+  left: 9px;
+  top: 10px;
+  width: 445px;
+  height: 637px;
+  border-radius: 27px;
+  background: rgba(224, 228, 238, 0.46);
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.15);
+}
+
+.course-card__heading {
+  margin: 0;
+  position: absolute;
+  left: 28px;
+  top: 38px;
+  color: #6c6c6c;
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: 0.01em;
+}
+
+.course-card:hover {
   box-shadow: 0 16px 44px rgba(0, 86, 180, 0.12);
   transform: translateY(-2px);
 }
 
-.course-row__media {
-  position: relative;
-  min-height: 11rem;
+.course-card__media {
+  position: absolute;
+  left: 30px;
+  top: 86px;
+  width: 385px;
+  height: 269px;
   display: flex;
   align-items: flex-end;
-  padding: 1rem 1.1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 37px;
+  background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
 }
 
-.course-row__media-label {
+.course-card__media-label {
   font-size: 0.82rem;
   font-weight: 800;
   color: #fff;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.2);
 }
 
-.course-row__body {
+.course-card__body {
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  min-height: 680px;
   display: grid;
-  align-content: start;
+  align-content: end;
   gap: 0.55rem;
-  padding: 1.15rem 1.35rem 1.2rem 1.25rem;
+  padding: 220px 23px 18px;
 }
 
-.course-row__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.course-row__level {
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--learn-blue);
-}
-
-.course-row__eye {
+.course-card__badge {
+  position: absolute;
+  right: 23px;
+  top: 18px;
+  width: 46px;
+  height: 46px;
+  border-radius: 35px;
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  background: #0082ff;
+  border: 2px solid #0082ff;
+  color: #ffd70f;
+  font-size: 24px;
+}
+
+.course-card__eye {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
   padding: 0;
   border: none;
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgba(0, 119, 255, 0.1);
   color: var(--learn-blue);
   cursor: pointer;
@@ -342,43 +375,72 @@ function closeRoadmap() {
     transform 0.15s ease;
 }
 
-.course-row__eye:hover {
+.course-card__eye:hover {
   background: rgba(0, 119, 255, 0.2);
   transform: scale(1.06);
 }
 
-.course-row__eye:focus-visible {
+.course-card__eye:focus-visible {
   outline: 2px solid var(--learn-blue);
   outline-offset: 2px;
 }
 
-.course-row__eye-icon {
-  width: 1.35rem;
-  height: 1.35rem;
+.course-card__eye-icon {
+  width: 1.2rem;
+  height: 1.2rem;
 }
 
-.course-row__title {
+.course-card__title {
   margin: 0;
-  font-size: clamp(1.15rem, 2vw, 1.35rem);
+  width: 100%;
+  font-size: 1.1rem;
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.2;
   color: var(--text-main);
 }
 
-.course-row__desc {
+.course-card__desc {
   margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.5;
-  color: var(--text-muted);
+  width: 100%;
+  min-height: 113px;
+  font-size: 16px;
+  line-height: 118%;
+  color: #000;
+  font-weight: 300;
 }
 
-.course-row__progress {
+.course-card__subhead {
+  margin: 0;
+  width: 100%;
+  font-size: 16px;
+  color: #000;
+  font-weight: 600;
+}
+
+.course-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.course-card__meta span {
+  padding: 0.26rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(9, 89, 216, 0.08);
+  color: #2a5ca0;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.course-card__progress {
   display: grid;
   gap: 0.45rem;
   padding-top: 0.35rem;
+  width: 100%;
 }
 
-.course-row__progress-head {
+.course-card__progress-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -386,39 +448,62 @@ function closeRoadmap() {
   font-weight: 700;
 }
 
-.course-row__progress-label {
+.course-card__progress-label {
   color: var(--text-muted);
 }
 
-.course-row__pct {
+.course-card__pct {
   color: var(--learn-blue);
 }
 
-.course-row__bar {
-  height: 0.42rem;
-  border-radius: 999px;
-  background: rgba(0, 119, 255, 0.14);
+.course-card__bar {
+  height: 10px;
+  border-radius: 50px;
+  background: #fffdfd;
   overflow: hidden;
 }
 
-.course-row__bar-fill {
+.course-card__bar-fill {
   display: block;
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--learn-blue) 0%, #4db8ff 100%);
+  border-radius: 50px;
+  background: #0077ff;
   transition: width 0.45s ease;
 }
 
-.course-row__foot {
+.course-card__actions {
   display: flex;
-  justify-content: flex-end;
-  padding-top: 0.35rem;
+  align-items: center;
+  gap: 0;
+  padding-top: 0.45rem;
+  width: 100%;
 }
 
-.course-row__soon {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-muted);
+.course-card__start {
+  flex: 1;
+  height: 58px;
+  border: 2px solid #0082ff;
+  border-radius: 35px;
+  background: #0082ff;
+  color: #fff;
+  font-size: 22px;
+  line-height: 27px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.course-card__actions .course-card__eye {
+  width: 111px;
+  height: 58px;
+  border-radius: 35px;
+  border: 2px solid #0082ff;
+  background: #0082ff;
+  color: #fff;
+}
+
+.course-card__actions .course-card__eye-icon {
+  width: 28px;
+  height: 28px;
 }
 
 .learn__empty {
@@ -430,38 +515,63 @@ function closeRoadmap() {
   border: 1px dashed rgba(0, 119, 255, 0.28);
 }
 
-@media (max-width: 800px) {
-  .course-row {
+@media (max-width: 980px) {
+  .learn__hero {
     grid-template-columns: 1fr;
   }
 
-  .course-row__media {
-    min-height: 7.5rem;
+  .learn__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .learn__list {
+    grid-template-columns: 1fr;
+  }
+
+  .course-card {
+    width: min(464px, 100%);
   }
 }
 
 @media (max-width: 560px) {
-  .learn {
-    --learn-radius: 32px;
-    --learn-panel-outer: 28px;
-    --learn-panel-inner: 22px;
-    --learn-filters-offset: -1.35rem;
+  .learn__hero {
+    padding: 1rem;
+    border-radius: 20px;
   }
 
-  .learn__intro {
-    padding: 1.5rem 0 2.25rem;
+  .learn__stats {
+    grid-template-columns: 1fr;
   }
 
-  .learn__intro-card {
-    padding: 1.35rem 1.25rem 1.5rem;
+  .learn__list {
+    grid-template-columns: 1fr;
+  }
+
+  .course-card {
+    min-height: 620px;
+  }
+
+  .course-card__inner {
+    left: 8px;
+    width: calc(100% - 16px);
+    height: calc(100% - 18px);
+  }
+
+  .course-card__heading {
+    font-size: 24px;
+  }
+
+  .course-card__media {
+    width: calc(100% - 44px);
   }
 
   .learn__filters {
-    padding: 0.55rem 0.6rem;
+    border-radius: 18px;
+    padding: 0.6rem;
   }
 
-  .course-row__body {
-    padding: 1rem 1.05rem 1.1rem;
+  .learn__chip {
+    padding-inline: 0.95rem;
   }
 }
 </style>

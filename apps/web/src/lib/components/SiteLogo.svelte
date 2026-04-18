@@ -18,6 +18,9 @@
   align-items: center;
   flex-shrink: 0;
   min-width: 0;
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
 }
 
 /* Вписываем в высоту полосы шапки (~64px) и типичную ширину бренда */
@@ -37,5 +40,8 @@
   height: 100%;
   object-fit: contain;
   object-position: left center;
+  filter: none;
+  mix-blend-mode: normal;
+  opacity: 1;
 }
 </style>
