@@ -63,10 +63,8 @@ async function handleOAuth(provider: "google" | "github") {
 
 <section class="auth-page container">
   <div class="auth-card surface">
+    <a class="auth-card__close" href="/" aria-label="Закрыть окно входа">✕</a>
     <h1 class="auth-card__title">Вход</h1>
-    <p class="auth-card__lead">
-      Войдите, чтобы сохранять прогресс по урокам и открывать личный кабинет.
-    </p>
 
     {#if urlError === "auth_failed"}
       <p class="auth-card__banner" role="alert">
@@ -107,7 +105,6 @@ async function handleOAuth(provider: "google" | "github") {
     </form>
 
     <div class="auth-card__oauth">
-      <span class="auth-card__oauth-label">Или через провайдера</span>
       <div class="auth-card__oauth-buttons">
         <button
           type="button"
@@ -126,10 +123,6 @@ async function handleOAuth(provider: "google" | "github") {
           GitHub
         </button>
       </div>
-      <p class="auth-card__hint">
-        Провайдеры нужно включить в консоли Supabase (Authentication →
-        Providers).
-      </p>
     </div>
 
     <p class="auth-card__footer">
@@ -143,29 +136,71 @@ async function handleOAuth(provider: "google" | "github") {
 
 <style>
 .auth-page {
-  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
   justify-content: center;
-  padding: 2.5rem 1rem 3rem;
+  padding: 1rem;
+  background: rgba(13, 25, 41, 0.45);
+  backdrop-filter: blur(10px);
 }
 
 .auth-card {
-  width: min(440px, 100%);
+  position: relative;
+  width: min(540px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
   padding: 1.75rem 1.5rem;
-  border-radius: 1.25rem;
+  border-radius: 1.2rem;
   display: grid;
-  gap: 1rem;
+  gap: 0.95rem;
+  background: #fff;
+  border: none;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -10px 24px rgba(180, 210, 255, 0.12),
+    0 16px 36px rgba(12, 30, 55, 0.28);
+}
+
+.auth-card::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(130% 80% at 10% -10%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.02) 55%);
+}
+
+.auth-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-card__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.8rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  color: #2b3f5e;
+  background: #fff;
+  border: none;
 }
 
 .auth-card__title {
   margin: 0;
   font-size: clamp(1.5rem, 3vw, 1.85rem);
-}
-
-.auth-card__lead {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  line-height: 1.45;
 }
 
 .auth-card__banner {
@@ -202,7 +237,9 @@ async function handleOAuth(provider: "google" | "github") {
 .auth-form__field input {
   padding: 0.65rem 0.85rem;
   border-radius: 0.75rem;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  border: none;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
   font-size: 1rem;
 }
 
@@ -225,16 +262,7 @@ async function handleOAuth(provider: "google" | "github") {
 .auth-card__oauth {
   display: grid;
   gap: 0.5rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-.auth-card__oauth-label {
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
+  padding-top: 0.25rem;
 }
 
 .auth-card__oauth-buttons {
@@ -248,8 +276,9 @@ async function handleOAuth(provider: "google" | "github") {
   min-width: 7rem;
   padding: 0.55rem 0.85rem;
   border-radius: 0.75rem;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  background: rgba(255, 255, 255, 0.65);
+  border: none;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
   font-weight: 600;
   cursor: pointer;
 }
@@ -257,13 +286,6 @@ async function handleOAuth(provider: "google" | "github") {
 .auth-oauth-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-.auth-card__hint {
-  margin: 0;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  line-height: 1.35;
 }
 
 .auth-card__footer {
@@ -275,5 +297,14 @@ async function handleOAuth(provider: "google" | "github") {
 .auth-card__footer a {
   font-weight: 700;
   color: var(--brand-blue-deep);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .auth-card {
+    background: #fff;
+  }
+  .auth-card::before {
+    display: none;
+  }
 }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+import AuthStepper from "$lib/components/auth/AuthStepper.svelte";
 import { goto, invalidateAll } from "$app/navigation";
 import { page } from "$app/state";
 import { getSupabaseBrowserClient } from "$lib/supabase/client";
@@ -10,6 +11,8 @@ let username = $state("");
 let loading = $state(false);
 let errorMessage = $state<string | null>(null);
 let infoMessage = $state<string | null>(null);
+let stepError = $state<string | null>(null);
+let registerStep = $state(1);
 
 const redirectAfterRegister = $derived.by(() => {
   const raw = page.url.searchParams.get("redirect");
@@ -19,6 +22,10 @@ const redirectAfterRegister = $derived.by(() => {
 
 async function handleRegister(event: SubmitEvent) {
   event.preventDefault();
+  await registerAccount();
+}
+
+async function registerAccount() {
   loading = true;
   errorMessage = null;
   infoMessage = null;
@@ -52,17 +59,38 @@ async function handleRegister(event: SubmitEvent) {
 
   loading = false;
 }
+
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+async function validateRegisterStep(step: number): Promise<boolean> {
+  stepError = null;
+  if (step !== 1) return true;
+
+  const trimmedEmail = email.trim();
+  if (!isValidEmail(trimmedEmail)) {
+    stepError = "Укажите корректную электронную почту.";
+    return false;
+  }
+  if (password.length < 6) {
+    stepError = "Пароль должен содержать минимум 6 символов.";
+    return false;
+  }
+  return true;
+}
+
+async function completeRegisterFlow() {
+  await registerAccount();
+}
 </script>
 
 <svelte:head> <title>Регистрация — Месторождение жестов</title> </svelte:head>
 
 <section class="auth-page container">
   <div class="auth-card surface">
+    <a class="auth-card__close" href="/" aria-label="Закрыть окно регистрации">✕</a>
     <h1 class="auth-card__title">Регистрация</h1>
-    <p class="auth-card__lead">
-      Создайте учётную запись, чтобы сохранять прогресс и открывать курсы под
-      своим именем.
-    </p>
 
     {#if errorMessage}
       <p class="auth-card__error" role="alert">{errorMessage}</p>
@@ -72,52 +100,84 @@ async function handleRegister(event: SubmitEvent) {
     {/if}
 
     <form class="auth-form" onsubmit={handleRegister}>
-      <label class="auth-form__field">
-        <span>Электронная почта</span>
-        <input
-          type="email"
-          name="email"
-          autocomplete="email"
-          bind:value={email}
-          required
-          disabled={loading}
-        >
-      </label>
-      <label class="auth-form__field">
-        <span>Пароль</span>
-        <input
-          type="password"
-          name="password"
-          autocomplete="new-password"
-          bind:value={password}
-          required
-          minlength="6"
-          disabled={loading}
-        >
-      </label>
-      <label class="auth-form__field">
-        <span>Имя (необязательно)</span>
-        <input
-          type="text"
-          name="full_name"
-          autocomplete="name"
-          bind:value={fullName}
-          disabled={loading}
-        >
-      </label>
-      <label class="auth-form__field">
-        <span>Имя пользователя (необязательно)</span>
-        <input
-          type="text"
-          name="username"
-          autocomplete="username"
-          bind:value={username}
-          disabled={loading}
-        >
-      </label>
-      <button type="submit" class="auth-form__submit" disabled={loading}>
-        {loading ? "Создаём…" : "Зарегистрироваться"}
-      </button>
+      <AuthStepper
+        totalSteps={3}
+        bind:currentStep={registerStep}
+        backButtonText="Назад"
+        nextButtonText="Далее"
+        completeButtonText={loading ? "Создаём..." : "Создать аккаунт"}
+        beforeNext={validateRegisterStep}
+        onFinalStepCompleted={completeRegisterFlow}
+        disableStepIndicators={loading}
+      >
+        {#snippet children({ currentStep })}
+          {#if currentStep === 1}
+            <div class="auth-step">
+              <p class="auth-step__title">Шаг 1. Данные для входа</p>
+              <label class="auth-form__field">
+                <span>Электронная почта</span>
+                <input
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  bind:value={email}
+                  required
+                  disabled={loading}
+                >
+              </label>
+              <label class="auth-form__field">
+                <span>Пароль</span>
+                <input
+                  type="password"
+                  name="password"
+                  autocomplete="new-password"
+                  bind:value={password}
+                  required
+                  minlength="6"
+                  disabled={loading}
+                >
+              </label>
+            </div>
+          {:else if currentStep === 2}
+            <div class="auth-step">
+              <p class="auth-step__title">Шаг 2. Профиль</p>
+              <label class="auth-form__field">
+                <span>Имя (необязательно)</span>
+                <input
+                  type="text"
+                  name="full_name"
+                  autocomplete="name"
+                  bind:value={fullName}
+                  disabled={loading}
+                >
+              </label>
+              <label class="auth-form__field">
+                <span>Имя пользователя (необязательно)</span>
+                <input
+                  type="text"
+                  name="username"
+                  autocomplete="username"
+                  bind:value={username}
+                  disabled={loading}
+                >
+              </label>
+            </div>
+          {:else}
+            <div class="auth-step auth-step--review">
+              <p class="auth-step__title">Шаг 3. Подтверждение</p>
+              <p class="auth-step__review-item"><strong>Email:</strong> {email || "—"}</p>
+              <p class="auth-step__review-item"><strong>Имя:</strong> {fullName || "не указано"}</p>
+              <p class="auth-step__review-item"><strong>Username:</strong> {username || "не указано"}</p>
+              <p class="auth-card__hint">
+                Нажмите «Создать аккаунт». Если включено подтверждение почты, вы получите письмо со ссылкой.
+              </p>
+            </div>
+          {/if}
+        {/snippet}
+      </AuthStepper>
+      {#if stepError}
+        <p class="auth-card__error" role="alert">{stepError}</p>
+      {/if}
     </form>
 
     <p class="auth-card__footer">
@@ -131,29 +191,71 @@ async function handleRegister(event: SubmitEvent) {
 
 <style>
 .auth-page {
-  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
   justify-content: center;
-  padding: 2.5rem 1rem 3rem;
+  padding: 1rem;
+  background: rgba(13, 25, 41, 0.45);
+  backdrop-filter: blur(10px);
 }
 
 .auth-card {
-  width: min(440px, 100%);
+  position: relative;
+  width: min(540px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
   padding: 1.75rem 1.5rem;
-  border-radius: 1.25rem;
+  border-radius: 1.2rem;
   display: grid;
-  gap: 1rem;
+  gap: 0.95rem;
+  background: #fff;
+  border: none;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -10px 24px rgba(180, 210, 255, 0.12),
+    0 16px 36px rgba(12, 30, 55, 0.28);
+}
+
+.auth-card::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(130% 80% at 10% -10%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.02) 55%);
+}
+
+.auth-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-card__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.8rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  color: #2b3f5e;
+  background: #fff;
+  border: none;
 }
 
 .auth-card__title {
   margin: 0;
   font-size: clamp(1.5rem, 3vw, 1.85rem);
-}
-
-.auth-card__lead {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  line-height: 1.45;
 }
 
 .auth-card__error {
@@ -179,6 +281,28 @@ async function handleRegister(event: SubmitEvent) {
   gap: 0.85rem;
 }
 
+.auth-step {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.auth-step__title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--brand-blue-deep);
+}
+
+.auth-step--review {
+  gap: 0.45rem;
+}
+
+.auth-step__review-item {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
 .auth-form__field {
   display: grid;
   gap: 0.35rem;
@@ -190,24 +314,10 @@ async function handleRegister(event: SubmitEvent) {
 .auth-form__field input {
   padding: 0.65rem 0.85rem;
   border-radius: 0.75rem;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  font-size: 1rem;
-}
-
-.auth-form__submit {
-  margin-top: 0.25rem;
-  padding: 0.75rem 1rem;
   border: none;
-  border-radius: 999px;
-  background: var(--brand-blue);
-  color: #fff;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.auth-form__submit:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+  font-size: 1rem;
 }
 
 .auth-card__footer {
@@ -219,5 +329,14 @@ async function handleRegister(event: SubmitEvent) {
 .auth-card__footer a {
   font-weight: 700;
   color: var(--brand-blue-deep);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .auth-card {
+    background: #fff;
+  }
+  .auth-card::before {
+    display: none;
+  }
 }
 </style>
